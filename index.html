@@ -144,6 +144,17 @@
       background: #fff;
     }
 
+    .card .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.card .links a {
+  margin-top: 0;
+}
+
     .unavailable {
       margin-top: auto;
       color: #a3a5af;
@@ -877,7 +888,7 @@
       {
         title: "Гарфилд Спасение Друга",
         description: "Garfield · архив RAR",
-        url: "https://disk.yandex.ru/d/Zsx0oAXIlP345g"
+        url: "https://mega.nz/file/eYJCTYbb#_DK2km5SaQVNtNE2bC-xoVV0rRg0esXIgAJih-lIMF0"
       },
       {
         title: "Кеша Вернулся",
@@ -895,14 +906,14 @@
         url: "https://disk.yandex.ru/d/WZT7os14pITTww"
       },
       {
-        title: "Смешарики. Два волшебника",
+        title: "Смешарики Два волшебника",
         description: "Смешарики · архив RAR",
-        url: "https://disk.yandex.ru/d/EzmWTV0dtAVQlw"
+        url: "https://mega.nz/file/yB5EVaAa#y9hql8nDnNmCjLYHCHhJo8KioW_Y8UcvcMjEi1w_WEI"
       },
       {
-        title: "Смешарики. Зимние игры",
+        title: "Смешарики Зимние игры",
         description: "Смешарики · архив RAR",
-        url: "https://disk.yandex.ru/d/-vOUk9VqxW8FYg"
+        url: "https://mega.nz/file/2cIgnZaK#RJFgpmAakLGrzdh2ASVAaSUVdJiXsz4GdUvjSMkXloc"
       },
       {
         title: "Черепашки Ниндзя Mutant Melee",
@@ -957,7 +968,10 @@
       {
         title: "Винкс (Portable)",
         description: "Винкс · архив RAR",
-        url: "https://drive.google.com/file/d/1iQbKOg0jwCgXb6Yv2vimD6wfGjYy7zpU/view?usp=drive_link"
+        urls: [
+    "https://drive.google.com/file/d/1iQbKOg0jwCgXb6Yv2vimD6wfGjYy7zpU/view?usp=drive_link",
+    "https://mega.nz/file/6ApkTBAA#lXvEHL50GOyi01B6DGCTx02JaJTb_n6-B-cdSk25J4I"
+  ]
       },
     ];
 
@@ -1052,25 +1066,39 @@ const filtered = games
 
         card.append(title, description);
 
-        const serviceName = getServiceName(game.url);
+        const urls = Array.isArray(game.urls) ? game.urls : [game.url];
 
-        if (serviceName) {
-          const link = document.createElement("a");
-          link.href = game.url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = `Открыть на ${serviceName} ↗`;
-          link.setAttribute(
-            "aria-label",
-            `Открыть ${game.title} на ${serviceName}`
-          );
-          card.append(link);
-        } else {
-          const unavailable = document.createElement("span");
-          unavailable.className = "unavailable";
-          unavailable.textContent = "Ссылка пока недоступна";
-          card.append(unavailable);
-        }
+const validLinks = urls
+  .map(url => ({
+    url: url,
+    serviceName: getServiceName(url)
+  }))
+  .filter(link => link.serviceName);
+
+if (validLinks.length > 0) {
+  const linksContainer = document.createElement("div");
+  linksContainer.className = "links";
+
+  validLinks.forEach(item => {
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = `Открыть на ${item.serviceName} ↗`;
+    link.setAttribute(
+      "aria-label",
+      `Открыть ${game.title} на ${item.serviceName}`
+    );
+    linksContainer.append(link);
+  });
+
+  card.append(linksContainer);
+} else {
+  const unavailable = document.createElement("span");
+  unavailable.className = "unavailable";
+  unavailable.textContent = "Ссылка пока недоступна";
+  card.append(unavailable);
+}
 
         catalog.append(card);
       });
